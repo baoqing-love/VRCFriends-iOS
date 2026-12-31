@@ -1,0 +1,25 @@
+name: Build iOS IPA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract source
+        run: unzip -q VRCFriends-iOS.zip
+      - name: Test core and build simulator
+        run: bash VRCFriends-iOS/check-mac.sh
+      - name: Build unsigned iPhone IPA
+        run: bash VRCFriends-iOS/unsigned.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VRCFriends-unsigned
+          path: VRCFriends-iOS/.build/VRCFriends-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 5
